@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | SmartGridOps</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'DM Sans', sans-serif;
+            background: #071512;
+            color: #f4f8f5;
+        }
+
+        .page {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .visual-panel {
+            position: relative;
+            overflow: hidden;
+            padding: 48px 8%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background:
+                radial-gradient(ellipse at 10% 20%, rgba(16,185,129,.23), transparent 45%),
+                radial-gradient(ellipse at 90% 85%, rgba(20,184,166,.14), transparent 40%),
+                linear-gradient(145deg, #102c25, #071512 75%);
+        }
+
+        .visual-panel::before {
+            content: "";
+            position: absolute;
+            width: 430px;
+            height: 430px;
+            border: 1px solid rgba(110,231,183,.13);
+            border-radius: 50%;
+            right: -170px;
+            top: 20%;
+            box-shadow: 0 0 0 45px rgba(110,231,183,.025),
+                        0 0 0 90px rgba(110,231,183,.02);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #34d399, #059669);
+            color: #06251a;
+            font-size: 24px;
+            font-weight: 800;
+            box-shadow: 0 7px 25px rgba(16,185,129,.22);
+        }
+
+        .brand-name {
+            font-family: 'Manrope', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -.6px;
+        }
+
+        .brand-name span {
+            color: #4adea2;
+        }
+
+        .hero {
+            max-width: 510px;
+            position: relative;
+            z-index: 1;
+            margin: 50px 0;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #7ce9b8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        .eyebrow::before {
+            content: "";
+            width: 22px;
+            height: 2px;
+            background: #34d399;
+        }
+
+        .hero h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(36px, 4.2vw, 56px);
+            line-height: 1.15;
+            letter-spacing: -2.3px;
+            font-weight: 800;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: #4adea2;
+        }
+
+        .hero p {
+            color: #a6bbb1;
+            font-size: 15px;
+            line-height: 1.9;
+        }
+
+        .features {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            color: #d0e4d9;
+            font-size: 13px;
+        }
+
+        .feature-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: #6ee7b7;
+            background: rgba(16,185,129,.12);
+            border: 1px solid rgba(110,231,183,.12);
+        }
+
+        .footer-note {
+            color: #779188;
+            font-size: 11px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .form-panel {
+            background: #f7faf8;
+            color: #12251d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 38px 9%;
+        }
+
+        .form-content {
+            width: 100%;
+            max-width: 410px;
+        }
+
+        .mobile-brand {
+            display: none;
+        }
+
+        .welcome {
+            margin-bottom: 27px;
+        }
+
+        .welcome .tag {
+            color: #07875c;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            margin-bottom: 11px;
+        }
+
+        .welcome h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 33px;
+            letter-spacing: -1.3px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        .welcome p {
+            color: #75847c;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .flash {
+            padding: 12px 14px;
+            border-radius: 9px;
+            margin-bottom: 15px;
+            font-size: 13px;
+        }
+
+        .flash.error {
+            background: #fff0ee;
+            color: #b42318;
+        }
+
+        .flash.success {
+            background: #e8f8ef;
+            color: #087443;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dce6df;
+            border-radius: 11px;
+            outline: none;
+            background: white;
+            font-family: inherit;
+            font-size: 14px;
+            color: #14291f;
+            transition: .25s;
+        }
+
+        .field input::placeholder {
+            color: #a4b0a9;
+        }
+
+        .field input:focus {
+            border-color: #10a875;
+            box-shadow: 0 0 0 4px rgba(16,168,117,.10);
+        }
+
+        .password-wrap {
+            position: relative;
+        }
+
+        .password-wrap input {
+            padding-right: 65px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #07875c;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .hint {
+            margin-top: 7px;
+            font-size: 11px;
+            color: #87958d;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 11px;
+            color: white;
+            background: linear-gradient(110deg, #087c55, #10a875);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(8,124,85,.19);
+            transition: .25s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(8,124,85,.27);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 23px;
+            font-size: 13px;
+            color: #78877e;
+        }
+
+        .login-link a {
+            color: #07875c;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .secure-note {
+            margin-top: 30px;
+            padding-top: 17px;
+            border-top: 1px solid #e5ece7;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            color: #87958d;
+            font-size: 11px;
+        }
+
+        @media(max-width: 850px) {
+            .page {
+                grid-template-columns: 1fr;
+            }
+
+            .visual-panel {
+                display: none;
+            }
+
+            .form-panel {
+                min-height: 100vh;
+                padding: 30px 7%;
+            }
+
+            .mobile-brand {
+                display: flex;
+                margin-bottom: 35px;
+            }
+        }
+
+        @media(max-width: 420px) {
+            .form-panel {
+                padding: 25px 22px;
+            }
+
+            .welcome h2 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <section class="visual-panel">
+
+        <div class="brand">
+            <div class="brand-icon">ϟ</div>
+            <div class="brand-name">SmartGrid<span>Ops</span></div>
+        </div>
+
+        <div class="hero">
+            <div class="eyebrow">A smarter way to use energy</div>
+
+            <h1>
+                Make every
+                <span>unit count.</span>
+            </h1>
+
+            <p>
+                Start understanding your electricity usage.
+                Monitor consumption, discover usage patterns
+                and take meaningful steps towards energy efficiency.
+            </p>
+
+            <div class="features">
+
+                <div class="feature">
+                    <div class="feature-icon">↗</div>
+                    <span>Track daily and monthly electricity consumption</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">◈</div>
+                    <span>Monitor your household appliances</span>
+                </div>
+
+                <div class="feature">
+                    <div class="feature-icon">ϟ</div>
+                    <span>Understand estimated electricity expenses</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="footer-note">
+            © 2026 SmartGridOps · Intelligent Electricity Management
+        </div>
+
+    </section>
+
+
+    <main class="form-panel">
+
+        <div class="form-content">
+
+            <div class="brand mobile-brand">
+                <div class="brand-icon">ϟ</div>
+                <div class="brand-name">SmartGrid<span>Ops</span></div>
+            </div>
+
+            <div class="welcome">
+                <div class="tag">Get started today</div>
+                <h2>Create your account</h2>
+                <p>Join SmartGridOps and take charge of your energy usage.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('auth.register') }}">
+
+                <div class="field">
+                    <label for="name">Full name</label>
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        autocomplete="name"
+                        maxlength="100"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        maxlength="120"
+                        required
+                    >
+                </div>
+
+                <div class="field">
+                    <label for="password">Create password</label>
+
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a strong password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            onclick="togglePassword()"
+                        >
+                            Show
+                        </button>
+                    </div>
+
+                    <div class="hint">Use at least 8 characters.</div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Create my account →
+                </button>
+
+            </form>
+
+            <div class="login-link">
+                Already have an account?
+                <a href="{{ url_for('auth.login') }}">Sign in</a>
+            </div>
+
+            <div class="secure-note">
+                <span>◈</span>
+                Secure account creation · Smart energy starts here
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+    function togglePassword() {
+        const password = document.getElementById("password");
+        const button = document.querySelector(".toggle-password");
+
+        if (password.type === "password") {
+            password.type = "text";
+            button.textContent = "Hide";
+        } else {
+            password.type = "password";
+            button.textContent = "Show";
+        }
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appliances | SmartGridOps</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #101c2d;
+            --green: #0d9b72;
+            --green-dark: #087a5b;
+            --green-soft: #e6f6ef;
+            --bg: #f5f8fa;
+            --white: #ffffff;
+            --text: #1b2939;
+            --muted: #83909e;
+            --border: #e9eef2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            background: var(--navy);
+            padding: 28px 19px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 9px;
+            margin-bottom: 48px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #13c995, #08795b);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .brand-name span {
+            color: #27c998;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 1.7px;
+            color: #72849a;
+            font-weight: 700;
+            padding: 0 12px;
+            margin-bottom: 13px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            color: #a9b8c8;
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(27, 190, 137, 0.15);
+            color: #40d9a9;
+        }
+
+        .nav-icon {
+            font-size: 17px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .system-card {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 16px;
+            border-radius: 13px;
+            margin-bottom: 20px;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #30d69c;
+            border-radius: 50%;
+        }
+
+        .system-card p {
+            color: #91a2b4;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .logout {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 13px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #a9b8c8;
+            font-size: 13px;
+        }
+
+        .logout:hover {
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        /* MAIN */
+
+        .main {
+            margin-left: 255px;
+            padding: 32px 38px 45px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            background: white;
+            border: 1px solid var(--border);
+            padding: 8px 14px 8px 8px;
+            border-radius: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: var(--green-soft);
+            color: var(--green-dark);
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            font-weight: 800;
+        }
+
+        .profile strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile span {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* HERO */
+
+        .hero {
+            background: linear-gradient(110deg, #102d3b, #0d604d, #0b8761);
+            border-radius: 18px;
+            padding: 29px 31px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .hero-label {
+            color: #75e8bd;
+            font-size: 10px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .hero h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: #c3e8db;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .hero-icon {
+            font-size: 65px;
+            margin-right: 25px;
+        }
+
+        /* SUMMARY */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .summary-card span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .summary-card h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            margin-top: 8px;
+        }
+
+        .summary-card small {
+            color: var(--green);
+            font-size: 11px;
+        }
+
+        /* APPLIANCE LIST */
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .section-heading h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .add-button {
+            background: var(--green);
+            color: white;
+            text-decoration: none;
+            padding: 12px 17px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .add-button:hover {
+            background: var(--green-dark);
+            transform: translateY(-2px);
+        }
+
+        .appliance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 17px;
+        }
+
+        .appliance-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 20px;
+            transition: 0.25s;
+        }
+
+        .appliance-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(25,50,65,0.07);
+        }
+
+        .appliance-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .appliance-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: var(--green-soft);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .category {
+            font-size: 10px;
+            background: #f0f3f5;
+            color: #657383;
+            padding: 6px 10px;
+            border-radius: 7px;
+        }
+
+        .appliance-card h4 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .appliance-card p {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .power {
+            border-top: 1px solid var(--border);
+            margin-top: 17px;
+            padding-top: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .power span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .power strong {
+            color: var(--green-dark);
+            font-size: 13px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            background: white;
+            border: 1px dashed #cbd8d5;
+            border-radius: 16px;
+            padding: 55px 20px;
+            text-align: center;
+        }
+
+        .empty-state div {
+            font-size: 45px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 22px;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash {
+            padding: 12px 15px;
+            border-radius: 9px;
+            margin-bottom: 18px;
+            font-size: 12px;
+        }
+
+        .flash.success {
+            background: #e6f6ef;
+            color: #087a5b;
+        }
+
+        .flash.error {
+            background: #fff0ed;
+            color: #bd4435;
+        }
+
+        .footer {
+            text-align: center;
+            color: #a1acb7;
+            font-size: 10px;
+            margin-top: 35px;
+        }
+
+        @media(max-width: 1050px) {
+            .appliance-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar {
+                width: 68px;
+                padding: 22px 9px;
+            }
+
+            .brand {
+                padding: 0 5px;
+            }
+
+            .brand-name,
+            .nav-label,
+            .nav-item span:not(.nav-icon),
+            .system-card,
+            .logout span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                margin-left: 68px;
+                padding: 22px 14px;
+            }
+
+            h1 {
+                font-size: 19px;
+            }
+
+            .profile {
+                padding: 5px;
+            }
+
+            .profile > div:last-child {
+                display: none;
+            }
+
+            .hero {
+                padding: 23px 17px;
+            }
+
+            .hero h2 {
+                font-size: 17px;
+            }
+
+            .hero-icon {
+                font-size: 40px;
+                margin: 0;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .appliance-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading {
+                gap: 12px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">ϟ</div>
+        <div class="brand-name">Smart<span>Grid</span>Ops</div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <a href="{{ url_for('dashboard.home') }}" class="nav-item">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="{{ url_for('energy.appliances') }}" class="nav-item active">
+        <span class="nav-icon">▣</span>
+        <span>Appliances</span>
+    </a>
+
+    <a href="#" class="nav-item">
+        <span class="nav-icon">⌁</span>
+        <span>Consumption</span>
+    </a>
+
+    <a href="{{ url_for('energy.reports') }}" class="nav-item"><span class="nav-icon">▤</span>
+        <span>Reports</span></a>
+
+    <div class="nav-label" style="margin-top:32px;">SYSTEM</div>
+
+    <a href="#" class="nav-item">
+        <span class="nav-icon">⚙</span>
+        <span>Settings</span>
+    </a>
+
+    <div class="sidebar-bottom">
+
+        <div class="system-card">
+            <div class="system-status">
+                <span class="status-dot"></span>
+                System Online
+            </div>
+            <p>SmartGridOps energy monitoring workspace is ready.</p>
+        </div>
+
+        <a href="{{ url_for('auth.logout') }}" class="logout">
+            <span class="nav-icon">↪</span>
+            <span>Sign Out</span>
+        </a>
+
+    </div>
+
+</aside>
+
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div>
+            <h1>My Appliances</h1>
+            <p class="subtitle">Manage the devices that power your home.</p>
+        </div>
+
+        <div class="profile">
+            <div class="avatar">{{ current_user.name[0]|upper }}</div>
+            <div>
+                <strong>{{ current_user.name }}</strong>
+                <span>Energy Dashboard</span>
+            </div>
+        </div>
+
+    </header>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <section class="hero">
+
+        <div>
+            <div class="hero-label">SMART DEVICE MANAGEMENT</div>
+
+            <h2>Know what powers your home.</h2>
+
+            <p>
+                Organise your household appliances and track their rated
+                power to better understand your electricity usage.
+            </p>
+        </div>
+
+        <div class="hero-icon">⚡</div>
+
+    </section>
+
+
+    <section class="summary">
+
+        <div class="summary-card">
+            <span>Total Registered Appliances</span>
+            <h3>{{ appliances|length }}</h3>
+            <small>Devices in your workspace</small>
+        </div>
+
+        <div class="summary-card">
+            <span>Total Rated Power</span>
+            <h3>
+                {{ "%.0f"|format(appliances|sum(attribute='rated_power_watts')) if appliances else 0 }}
+                <small>W</small>
+            </h3>
+            <small>Combined rated capacity</small>
+        </div>
+
+        <div class="summary-card">
+            <span>Appliance Categories</span>
+            <h3>{{ appliances|map(attribute='category')|unique|list|length }}</h3>
+            <small>Different device types</small>
+        </div>
+
+    </section>
+
+
+    <section>
+
+        <div class="section-heading">
+
+            <div>
+                <h3>Your Device Collection</h3>
+                <p>All appliances registered to your account.</p>
+            </div>
+
+            <a href="{{ url_for('energy.add_appliance') }}" class="add-button">
+                + Add Appliance
+            </a>
+
+        </div>
+
+
+        <div class="appliance-grid">
+
+            {% if appliances %}
+
+                {% for appliance in appliances %}
+
+                <article class="appliance-card">
+
+                    <div class="appliance-top">
+
+                        <div class="appliance-icon">
+                            {% if appliance.category|lower == 'kitchen' %}
+                                🍳
+                            {% elif appliance.category|lower == 'cooling' %}
+                                ❄️
+                            {% elif appliance.category|lower == 'lighting' %}
+                                💡
+                            {% elif appliance.category|lower == 'entertainment' %}
+                                📺
+                            {% elif appliance.category|lower == 'laundry' %}
+                                🧺
+                            {% else %}
+                                ⚡
+                            {% endif %}
+                        </div>
+
+                        <span class="category">{{ appliance.category }}</span>
+
+                    </div>
+
+                    <h4>{{ appliance.name }}</h4>
+
+                    <p>Household electrical appliance</p>
+
+                    <div class="power">
+                        <span>Rated Power</span>
+
+                        <strong>
+                            {{ "%.0f"|format(appliance.rated_power_watts) if appliance.rated_power_watts is not none else "Not specified" }}
+                            {% if appliance.rated_power_watts is not none %}W{% endif %}
+                        </strong>
+                    </div>
+
+                </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+
+                    <div>🔌</div>
+
+                    <h3>Your appliance collection starts here</h3>
+
+                    <p>
+                        You haven't registered any appliances yet.
+                        Add your first device to get started.
+                    </p>
+
+                    <a href="{{ url_for('energy.add_appliance') }}" class="add-button">
+                        + Register First Appliance
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <footer class="footer">
+        © 2026 SmartGridOps · Intelligent Energy Monitoring Platform
+    </footer>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | SmartGridOps</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f5f8fa; color: #1b2939; font-family: 'DM Sans', sans-serif; }
+        aside { position: fixed; width: 245px; height: 100vh; background: #101c2d; color: white; padding: 28px 20px; }
+        .brand { font: 800 19px Manrope; margin-bottom: 48px; }
+        .brand span { color: #27c998; }
+        .nav-label { color: #72849a; font-size: 10px; letter-spacing: 1.5px; margin: 0 10px 15px; }
+        .nav { display: block; padding: 13px; margin-bottom: 6px; border-radius: 9px; color: #b5c2d0; text-decoration: none; font-size: 13px; }
+        .nav:hover, .nav.active { background: #174536; color: #4de0ae; }
+        .logout { position: absolute; bottom: 25px; color: #b5c2d0; text-decoration: none; padding: 12px; font-size: 13px; }
+        main { margin-left: 245px; padding: 35px 40px; }
+        h1 { font: 800 26px Manrope; }
+        .subtitle { color: #83909e; font-size: 13px; margin-top: 7px; }
+        .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .admin-tag { background: #e5f7ef; color: #087a5b; border-radius: 20px; padding: 9px 14px; font-size: 11px; font-weight: 700; }
+        .hero { background: linear-gradient(110deg, #102d3b, #087a5b); color: white; border-radius: 16px; padding: 27px; margin-bottom: 22px; }
+        .hero small { color: #7ce5bd; letter-spacing: 2px; font-weight: 700; }
+        .hero h2 { font: 700 22px Manrope; margin: 10px 0; }
+        .hero p { color: #c8e7dc; font-size: 12px; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 17px; margin-bottom: 23px; }
+        .card, .panel { background: white; border: 1px solid #e9eef2; border-radius: 14px; padding: 22px; }
+        .card p { color: #83909e; font-size: 12px; }
+        .card strong { display: block; font: 800 27px Manrope; margin-top: 13px; }
+        .panel h3 { font: 700 15px Manrope; margin-bottom: 7px; }
+        .muted { color: #83909e; font-size: 11px; margin-bottom: 20px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        th { color: #83909e; font-size: 10px; padding: 13px; border-bottom: 1px solid #e9eef2; }
+        td { font-size: 12px; padding: 15px 13px; border-bottom: 1px solid #f0f3f5; }
+        .status { color: #087a5b; background: #e5f7ef; padding: 5px 9px; border-radius: 15px; font-size: 10px; }
+        .empty { text-align: center; color: #83909e; padding: 25px; font-size: 12px; }
+        @media(max-width: 800px) {
+            aside { width: 65px; padding: 22px 8px; }
+            .brand { font-size: 0; }
+            .brand:first-letter { font-size: 23px; }
+            .brand span, .nav-label, .nav-text, .logout span { display: none; }
+            .nav { text-align: center; }
+            main { margin-left: 65px; padding: 22px 14px; }
+            .stats { grid-template-columns: 1fr; }
+            h1 { font-size: 21px; }
+        }
+    </style>
+</head>
+<body>
+
+<aside>
+    <div class="brand">Smart<span>Grid</span>Ops</div>
+    <div class="nav-label">ADMINISTRATION</div>
+    <a class="nav active" href="{{ url_for('dashboard.admin') }}">▦ <span class="nav-text">Overview</span></a>
+    <a class="nav" href="{{ url_for('dashboard.home') }}">⌂ <span class="nav-text">User Dashboard</span></a>
+    <a class="nav" href="{{ url_for('energy.reports') }}">▤ <span class="nav-text">Energy Reports</span></a>
+    <a class="logout" href="{{ url_for('auth.logout') }}">↪ <span>Sign Out</span></a>
+</aside>
+
+<main>
+    <header class="top">
+        <div>
+            <h1>Administration</h1>
+            <p class="subtitle">Platform-wide energy and user overview.</p>
+        </div>
+        <div class="admin-tag">● ADMIN ACCESS</div>
+    </header>
+
+    <section class="hero">
+        <small>SMARTGRIDOPS CONTROL CENTER</small>
+        <h2>Platform Overview</h2>
+        <p>Monitor registered users, appliance records and total reported electricity consumption.</p>
+    </section>
+
+    <section class="stats">
+        <div class="card">
+            <p>Total Registered Users</p>
+            <strong>{{ total_users }}</strong>
+        </div>
+        <div class="card">
+            <p>Total Registered Appliances</p>
+            <strong>{{ total_appliances }}</strong>
+        </div>
+        <div class="card">
+            <p>Total Recorded Consumption</p>
+            <strong>{{ "%.2f"|format(total_consumption) }} <span style="font-size:12px;color:#83909e;">kWh</span></strong>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h3>Recently Registered Users</h3>
+        <p class="muted">The ten most recently created accounts.</p>
+
+        {% if recent_users %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>USER</th>
+                        <th>EMAIL ADDRESS</th>
+                        <th>REGISTERED</th>
+                        <th>ACCOUNT TYPE</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for person in recent_users %}
+                    <tr>
+                        <td>{{ person.name }}</td>
+                        <td>{{ person.email }}</td>
+                        <td>{{ person.created_at.strftime("%d %b %Y") if person.created_at else "—" }}</td>
+                        <td>
+                            {% if person.is_admin %}
+                                <span class="status">Administrator</span>
+                            {% else %}
+                                <span>Standard User</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty">No registered users found.</div>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

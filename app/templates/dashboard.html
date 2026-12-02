@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | SmartGridOps</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #101c2d;
+            --green: #0d9b72;
+            --dark-green: #087a5b;
+            --background: #f5f8fa;
+            --muted: #83909e;
+            --border: #e9eef2;
+            --text: #1b2939;
+        }
+
+        body {
+            background: var(--background);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background: var(--navy);
+            padding: 28px 19px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 48px;
+            padding: 0 9px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #13c995, #08795b);
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+        }
+
+        .brand-name {
+            font-family: 'Manrope', sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .brand-name span {
+            color: #27c998;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 1.7px;
+            color: #72849a;
+            font-weight: 700;
+            padding: 0 12px;
+            margin-bottom: 13px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            color: #a9b8c8;
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: rgba(27, 190, 137, 0.15);
+            color: #40d9a9;
+        }
+
+        .nav-icon {
+            width: 20px;
+            font-size: 17px;
+            text-align: center;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        .logout {
+            display: flex;
+            gap: 12px;
+            padding: 13px;
+            color: #a9b8c8;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .logout:hover {
+            color: #40d9a9;
+        }
+
+        .main {
+            margin-left: 255px;
+            padding: 32px 38px 45px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 1px solid var(--border);
+            padding: 8px 14px 8px 8px;
+            border-radius: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #e6f6ef;
+            color: var(--dark-green);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .profile strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile span {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .hero {
+            background: linear-gradient(110deg, #102d3b, #0d604d, #0b8761);
+            border-radius: 17px;
+            color: white;
+            padding: 30px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "ϟ";
+            position: absolute;
+            right: 55px;
+            top: -35px;
+            font-size: 180px;
+            color: rgba(255,255,255,0.06);
+            font-weight: 800;
+        }
+
+        .hero small {
+            color: #75e8bd;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 10px;
+        }
+
+        .hero h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 23px;
+            margin: 11px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero p {
+            font-size: 12px;
+            color: #c3e8db;
+            line-height: 1.7;
+            max-width: 510px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-link {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 10px 16px;
+            border-radius: 8px;
+            background: white;
+            color: #087a5b;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-link:hover {
+            background: #e6fff5;
+        }
+
+        .section-heading {
+            font-family: 'Manrope', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 19px;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 25px rgba(20, 40, 60, 0.06);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            font-size: 17px;
+        }
+
+        .icon-green {
+            background: #e5f7ef;
+            color: #07845f;
+        }
+
+        .icon-blue {
+            background: #eaf2ff;
+            color: #4276c5;
+        }
+
+        .icon-orange {
+            background: #fff3e5;
+            color: #d58b32;
+        }
+
+        .icon-purple {
+            background: #f2edff;
+            color: #8060c8;
+        }
+
+        .stat-value {
+            font-family: 'Manrope', sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            color: #18283a;
+        }
+
+        .stat-unit {
+            font-size: 11px;
+            color: var(--muted);
+            margin-left: 3px;
+        }
+
+        .stat-note {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 7px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 20px;
+            margin-bottom: 22px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .panel-header h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .panel-header span {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .chart-container {
+            height: 245px;
+            position: relative;
+        }
+
+        .insight-card {
+            background: linear-gradient(145deg, #f0fbf6, #e7f7f0);
+            border: 1px solid #d9f0e5;
+            border-radius: 12px;
+            padding: 17px;
+            margin-bottom: 13px;
+        }
+
+        .insight-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .insight-card strong {
+            display: block;
+            font-size: 12px;
+            color: #176b50;
+            margin-bottom: 7px;
+        }
+
+        .insight-card p {
+            font-size: 11px;
+            color: #648477;
+            line-height: 1.6;
+        }
+
+        .insight-icon {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .history-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 17px;
+        }
+
+        .history-header h3 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 15px;
+        }
+
+        .view-all {
+            color: var(--green);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 10px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 12px;
+            font-size: 12px;
+            border-bottom: 1px solid #f0f3f5;
+        }
+
+        td:first-child {
+            font-weight: 600;
+        }
+
+        .reading-value {
+            color: #087a5b;
+            font-weight: 700;
+        }
+
+        .source-tag {
+            background: #edf7f2;
+            color: #087a5b;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 10px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .empty-state a {
+            display: inline-block;
+            margin-top: 12px;
+            color: var(--green);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .footer {
+            text-align: center;
+            color: #a1acb7;
+            font-size: 10px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 1100px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                width: 68px;
+                padding: 22px 9px;
+            }
+
+            .brand {
+                padding: 0 5px;
+            }
+
+            .brand-name,
+            .nav-label,
+            .nav-item span:not(.nav-icon),
+            .logout span {
+                display: none;
+            }
+
+            .nav-item {
+                justify-content: center;
+                padding: 14px 5px;
+            }
+
+            .main {
+                margin-left: 68px;
+                padding: 22px 14px;
+            }
+
+            h1 {
+                font-size: 19px;
+            }
+
+            .profile {
+                padding: 5px;
+            }
+
+            .profile > div:last-child {
+                display: none;
+            }
+
+            .hero {
+                padding: 22px;
+            }
+
+            .hero h2 {
+                font-size: 19px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 13px;
+            }
+
+            .stat-value {
+                font-size: 20px;
+            }
+
+            .panel,
+            .history-panel {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">ϟ</div>
+        <div class="brand-name">Smart<span>Grid</span>Ops</div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <a href="{{ url_for('dashboard.home') }}" class="nav-item active">
+        <span class="nav-icon">▦</span>
+        <span>Dashboard</span>
+    </a>
+
+    <a href="{{ url_for('energy.appliances') }}" class="nav-item">
+        <span class="nav-icon">▣</span>
+        <span>Appliances</span>
+    </a>
+
+    <a href="{{ url_for('energy.readings') }}" class="nav-item">
+        <span class="nav-icon">⌁</span>
+        <span>Consumption</span>
+    </a>
+
+    <a href="{{ url_for('energy.reports') }}" class="nav-item"><span class="nav-icon">▤</span>
+        <span>Reports</span></a>
+
+    <div class="sidebar-bottom">
+        <a href="{{ url_for('auth.logout') }}" class="logout">
+            <span class="nav-icon">↪</span>
+            <span>Sign Out</span>
+        </a>
+    </div>
+
+</aside>
+
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Monitor your household energy performance.</p>
+        </div>
+
+        <div class="profile">
+            <div class="avatar">{{ user.name[0]|upper }}</div>
+            <div>
+                <strong>{{ user.name }}</strong>
+                <span>Energy Dashboard</span>
+            </div>
+        </div>
+    </header>
+
+
+    <section class="hero">
+        <small>SMART ENERGY MANAGEMENT</small>
+        <h2>Welcome back, {{ user.name }}!</h2>
+        <p>
+            Understand your electricity usage, track consumption patterns
+            and make smarter energy decisions with SmartGridOps.
+        </p>
+        <a href="{{ url_for('energy.readings') }}" class="hero-link">
+            + Add Electricity Reading
+        </a>
+    </section>
+
+
+    <h3 class="section-heading">Energy Overview</h3>
+
+    <section class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">This Month's Usage</span>
+                <div class="stat-icon icon-green">⚡</div>
+            </div>
+            <div class="stat-value">
+                {{ "%.2f"|format(monthly_consumption) }}
+                <span class="stat-unit">kWh</span>
+            </div>
+            <p class="stat-note">Total recorded consumption this month</p>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Estimated Electricity Bill</span>
+                <div class="stat-icon icon-orange">₹</div>
+            </div>
+            <div class="stat-value">
+                ₹{{ "%.2f"|format(estimated_bill) }}
+            </div>
+            <p class="stat-note">Estimated at ₹7 per unit</p>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Daily Average</span>
+                <div class="stat-icon icon-blue">◷</div>
+            </div>
+            <div class="stat-value">
+                {{ "%.2f"|format(average_daily) }}
+                <span class="stat-unit">kWh</span>
+            </div>
+            <p class="stat-note">Average daily usage this month</p>
+        </div>
+
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <span class="stat-label">Registered Appliances</span>
+                <div class="stat-icon icon-purple">▣</div>
+            </div>
+            <div class="stat-value">{{ appliance_count }}</div>
+            <p class="stat-note">Appliances added to your account</p>
+        </div>
+
+    </section>
+
+
+    <section class="content-grid">
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Weekly Consumption</h3>
+                <span>Last 7 days · kWh</span>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="consumptionChart"></canvas>
+            </div>
+        </div>
+
+
+        <div class="panel">
+            <div class="panel-header">
+                <h3>Energy Insights</h3>
+                <span>Overview</span>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-icon">⚡</div>
+                <strong>Your Energy Snapshot</strong>
+                <p>
+                    You have recorded {{ reading_count }} electricity
+                    reading(s). Keep adding regular readings to understand
+                    your consumption patterns.
+                </p>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-icon">📊</div>
+                <strong>Monthly Consumption</strong>
+                <p>
+                    Your recorded consumption for this month is
+                    {{ "%.2f"|format(monthly_consumption) }} kWh.
+                    Your daily average is
+                    {{ "%.2f"|format(average_daily) }} kWh.
+                </p>
+            </div>
+
+            <div class="insight-card">
+                <div class="insight-icon">🌱</div>
+                <strong>Energy Saving Tip</strong>
+                <p>
+                    Switch off unused appliances and avoid leaving
+                    electronics on standby to reduce unnecessary
+                    electricity consumption.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="history-panel">
+
+        <div class="history-header">
+            <h3>Recent Electricity Readings</h3>
+            <a href="{{ url_for('energy.readings') }}" class="view-all">
+                View All →
+            </a>
+        </div>
+
+        {% if recent_readings %}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>DATE</th>
+                        <th>SOURCE</th>
+                        <th>CONSUMPTION</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reading in recent_readings %}
+                    <tr>
+                        <td>
+                            {{ reading.reading_date.strftime("%d %b %Y") }}
+                        </td>
+
+                        <td>
+                            {% if reading.appliance %}
+                                <span class="source-tag">
+                                    {{ reading.appliance.name }}
+                                </span>
+                            {% else %}
+                                <span class="source-tag">
+                                    General Meter
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td class="reading-value">
+                            {{ "%.2f"|format(reading.consumption_kwh) }} kWh
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            No electricity readings have been recorded yet.
+            <br>
+            <a href="{{ url_for('energy.readings') }}">
+                Add your first reading →
+            </a>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <footer class="footer">
+        © 2026 SmartGridOps · Intelligent Energy Monitoring Platform
+    </footer>
+
+</main>
+
+
+<script>
+    const chartLabels = {{ weekly_labels | tojson }};
+    const chartData = {{ weekly_data | tojson }};
+
+    const context = document
+        .getElementById('consumptionChart')
+        .getContext('2d');
+
+    const gradient = context.createLinearGradient(0, 0, 0, 250);
+    gradient.addColorStop(0, 'rgba(13, 155, 114, 0.25)');
+    gradient.addColorStop(1, 'rgba(13, 155, 114, 0.01)');
+
+    new Chart(context, {
+        type: 'line',
+
+        data: {
+            labels: chartLabels,
+
+            datasets: [{
+                label: 'Electricity Consumption',
+                data: chartData,
+                borderColor: '#0d9b72',
+                backgroundColor: gradient,
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+
+                pointBackgroundColor: '#ffffff',
+                pointBorderColor: '#0d9b72',
+                pointBorderWidth: 3,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    backgroundColor: '#101c2d',
+                    padding: 12,
+                    displayColors: false,
+
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.y + ' kWh';
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    grid: {
+                        color: '#edf1f4',
+                        drawBorder: false
+                    },
+
+                    ticks: {
+                        color: '#83909e',
+                        font: {
+                            size: 10
+                        }
+                    }
+                },
+
+                x: {
+                    grid: {
+                        display: false
+                    },
+
+                    ticks: {
+                        color: '#83909e',
+                        font: {
+                            size: 10
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

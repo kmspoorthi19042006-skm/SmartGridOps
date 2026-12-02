@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Reports | SmartGridOps</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --navy: #101c2d;
+            --green: #0d9b72;
+            --dark-green: #087a5b;
+            --bg: #f5f8fa;
+            --muted: #83909e;
+            --border: #e9eef2;
+        }
+
+        body {
+            background: var(--bg);
+            color: #1b2939;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .sidebar {
+            width: 255px;
+            height: 100vh;
+            position: fixed;
+            background: var(--navy);
+            padding: 28px 19px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 48px;
+            padding: 0 9px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #13c995, #08795b);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-family: Manrope, sans-serif;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .brand-name span { color: #27c998; }
+
+        .nav-label {
+            font-size: 10px;
+            letter-spacing: 1.7px;
+            color: #72849a;
+            font-weight: 700;
+            padding: 0 12px;
+            margin-bottom: 13px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 14px;
+            border-radius: 10px;
+            color: #a9b8c8;
+            text-decoration: none;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(27,190,137,.15);
+            color: #40d9a9;
+        }
+
+        .nav-icon { width: 20px; font-size: 17px; }
+
+        .sidebar-bottom { margin-top: auto; }
+
+        .logout {
+            display: flex;
+            gap: 12px;
+            padding: 13px;
+            color: #a9b8c8;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .main {
+            margin-left: 255px;
+            padding: 32px 38px 45px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            font-family: Manrope, sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            border: 1px solid var(--border);
+            padding: 8px 14px 8px 8px;
+            border-radius: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #e6f6ef;
+            color: var(--dark-green);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .profile strong { display: block; font-size: 12px; }
+        .profile span { color: var(--muted); font-size: 10px; }
+
+        .hero {
+            background: linear-gradient(110deg, #102d3b, #0d604d, #0b8761);
+            border-radius: 17px;
+            color: white;
+            padding: 28px 30px;
+            margin-bottom: 23px;
+        }
+
+        .hero small {
+            color: #75e8bd;
+            font-weight: 700;
+            letter-spacing: 2px;
+            font-size: 10px;
+        }
+
+        .hero h2 {
+            font-family: Manrope, sans-serif;
+            font-size: 22px;
+            margin: 10px 0;
+        }
+
+        .hero p {
+            font-size: 12px;
+            color: #c3e8db;
+            line-height: 1.7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 19px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-family: Manrope, sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            margin-top: 12px;
+        }
+
+        .stat-unit {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 23px;
+            margin-bottom: 22px;
+        }
+
+        .panel h3 {
+            font-family: Manrope, sans-serif;
+            font-size: 15px;
+            margin-bottom: 7px;
+        }
+
+        .panel-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            height: 270px;
+            position: relative;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .alert {
+            background: #fff7e9;
+            border: 1px solid #f5dfb8;
+            padding: 15px;
+            border-radius: 11px;
+            margin-bottom: 12px;
+        }
+
+        .alert strong {
+            font-size: 12px;
+            color: #a66b16;
+        }
+
+        .alert p {
+            font-size: 11px;
+            color: #997a4a;
+            margin-top: 6px;
+        }
+
+        .normal {
+            background: #eaf8f1;
+            border: 1px solid #d4eddf;
+            border-radius: 11px;
+            padding: 17px;
+            color: #087a5b;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .table-wrap { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 10px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 13px 12px;
+            font-size: 12px;
+            border-bottom: 1px solid #f0f3f5;
+        }
+
+        .high-tag {
+            color: #b87516;
+            background: #fff3dc;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            font-size: 12px;
+            padding: 22px 5px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #a1acb7;
+            font-size: 10px;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 1050px) {
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .bottom-grid { grid-template-columns: 1fr; }
+        }
+
+        @media(max-width: 700px) {
+            .sidebar { width: 68px; padding: 22px 9px; }
+            .brand { padding: 0 5px; }
+            .brand-name, .nav-label,
+            .nav-item span:not(.nav-icon), .logout span { display: none; }
+            .nav-item { justify-content: center; padding: 14px 5px; }
+            .main { margin-left: 68px; padding: 22px 14px; }
+            h1 { font-size: 19px; }
+            .profile { padding: 5px; }
+            .profile > div:last-child { display: none; }
+            .stats { gap: 10px; }
+            .stat { padding: 13px; }
+            .stat-value { font-size: 19px; }
+            .panel { padding: 15px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">ϟ</div>
+        <div class="brand-name">Smart<span>Grid</span>Ops</div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <a href="{{ url_for('dashboard.home') }}" class="nav-item">
+        <span class="nav-icon">▦</span><span>Dashboard</span>
+    </a>
+
+    <a href="{{ url_for('energy.appliances') }}" class="nav-item">
+        <span class="nav-icon">▣</span><span>Appliances</span>
+    </a>
+
+    <a href="{{ url_for('energy.readings') }}" class="nav-item">
+        <span class="nav-icon">⌁</span><span>Consumption</span>
+    </a>
+
+    <a href="{{ url_for('energy.reports') }}" class="nav-item active">
+        <span class="nav-icon">▤</span><span>Reports</span>
+    </a>
+
+    <div class="sidebar-bottom">
+        <a href="{{ url_for('auth.logout') }}" class="logout">
+            <span class="nav-icon">↪</span><span>Sign Out</span>
+        </a>
+    </div>
+
+</aside>
+
+
+<main class="main">
+
+    <header class="topbar">
+        <div>
+            <h1>Energy Reports</h1>
+            <p class="subtitle">Understand your electricity consumption patterns.</p>
+        </div>
+
+        <div class="profile">
+            <div class="avatar">{{ current_user.name[0]|upper }}</div>
+            <div>
+                <strong>{{ current_user.name }}</strong>
+                <span>Energy Dashboard</span>
+            </div>
+        </div>
+    </header>
+
+
+    <section class="hero">
+        <small>CONSUMPTION ANALYTICS</small>
+        <h2>Your energy. Your insights.</h2>
+        <p>
+            Review your last 30 days of recorded electricity usage
+            and identify unusually high-consumption days.
+        </p>
+    </section>
+
+
+    <section class="stats">
+
+        <div class="stat">
+            <div class="stat-label">30-Day Consumption</div>
+            <div class="stat-value">
+                {{ "%.2f"|format(total_consumption) }}
+                <span class="stat-unit">kWh</span>
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Daily Average</div>
+            <div class="stat-value">
+                {{ "%.2f"|format(average_consumption) }}
+                <span class="stat-unit">kWh</span>
+            </div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">Recorded Days</div>
+            <div class="stat-value">{{ recorded_days }}</div>
+        </div>
+
+        <div class="stat">
+            <div class="stat-label">High-Usage Days</div>
+            <div class="stat-value">{{ high_usage_days|length }}</div>
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <h3>Daily Consumption Trend</h3>
+
+        <p class="panel-description">
+            Recorded electricity usage from
+            {{ start_date.strftime("%d %b %Y") }}
+            to
+            {{ today.strftime("%d %b %Y") }}.
+        </p>
+
+        <div class="chart-container">
+            <canvas id="reportChart"></canvas>
+        </div>
+
+    </section>
+
+
+    <section class="bottom-grid">
+
+        <div class="panel">
+
+            <h3>High-Consumption Alerts</h3>
+
+            <p class="panel-description">
+                Days with consumption more than 20% above your
+                average across recorded days.
+            </p>
+
+            {% if high_usage_days %}
+
+                {% for item in high_usage_days %}
+                    <div class="alert">
+                        <strong>
+                            ⚠ {{ item.date.strftime("%d %b %Y") }}
+                        </strong>
+                        <p>
+                            {{ "%.2f"|format(item.consumption) }} kWh recorded.
+                            This is above your average of
+                            {{ "%.2f"|format(average_consumption) }} kWh.
+                        </p>
+                    </div>
+                {% endfor %}
+
+            {% else %}
+
+                <div class="normal">
+                    ✓ No high-consumption days detected in the
+                    available records.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="panel">
+
+            <h3>Highest Consumption Day</h3>
+
+            <p class="panel-description">
+                Your highest recorded daily electricity usage
+                during this reporting period.
+            </p>
+
+            {% if highest_day %}
+
+                <div class="normal">
+                    <strong>
+                        {{ highest_day.date.strftime("%d %B %Y") }}
+                    </strong>
+                    <br>
+                    <span style="font-size:26px;font-weight:800;">
+                        {{ "%.2f"|format(highest_day.consumption) }} kWh
+                    </span>
+                    <br>
+                    Highest recorded daily consumption.
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+                    No readings available for this period.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <section class="panel">
+
+        <h3>High-Usage Days Summary</h3>
+
+        <p class="panel-description">
+            Detailed list of days identified by the consumption threshold.
+        </p>
+
+        {% if high_usage_days %}
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>DATE</th>
+                            <th>CONSUMPTION</th>
+                            <th>DAILY AVERAGE</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in high_usage_days %}
+                            <tr>
+                                <td>{{ item.date.strftime("%d %b %Y") }}</td>
+                                <td>{{ "%.2f"|format(item.consumption) }} kWh</td>
+                                <td>{{ "%.2f"|format(average_consumption) }} kWh</td>
+                                <td><span class="high-tag">High Usage</span></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+                No high-usage records available.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <footer class="footer">
+        © 2026 SmartGridOps · Intelligent Energy Monitoring Platform
+    </footer>
+
+</main>
+
+
+<script>
+    const reportLabels = {{ daily_data | map(attribute='date') | map('string') | list | tojson }};
+    const reportValues = {{ daily_data | map(attribute='consumption') | list | tojson }};
+
+    const ctx = document.getElementById('reportChart').getContext('2d');
+
+    const chartGradient = ctx.createLinearGradient(0, 0, 0, 270);
+    chartGradient.addColorStop(0, 'rgba(13, 155, 114, 0.25)');
+    chartGradient.addColorStop(1, 'rgba(13, 155, 114, 0.01)');
+
+    new Chart(ctx, {
+        type: 'bar',
+
+        data: {
+            labels: reportLabels,
+
+            datasets: [{
+                label: 'Daily Consumption',
+                data: reportValues,
+                backgroundColor: chartGradient,
+                borderColor: '#0d9b72',
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: { display: false },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.y + ' kWh';
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Consumption (kWh)'
+                    },
+                    grid: { color: '#edf1f4' }
+                },
+
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        maxTicksLimit: 10,
+                        maxRotation: 45,
+                        minRotation: 0
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
