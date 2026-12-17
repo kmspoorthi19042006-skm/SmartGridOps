@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: smartgridops-error-check
+spec:
+  metrics:
+    - name: http-5xx-errors
+      interval: 30s
+      count: 2
+      failureLimit: 1
+      successCondition: result[0] == 0
+      provider:
+        prometheus:
+          address: http://prometheus.smartgridops.svc.cluster.local:9090
+          query: |
+            sum(increase(smartgrid_http_requests_total{status=~"5.."}[2m])) or vector(0)

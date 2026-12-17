@@ -5,11 +5,9 @@ metadata:
 spec:
   replicas: 2
   revisionHistoryLimit: 3
-
   selector:
     matchLabels:
       app: smartgridops-app
-
   template:
     metadata:
       labels:
@@ -20,20 +18,17 @@ spec:
           image: kmspoorthi19042006/smartgridops:c1ba250b1a20d5246e7b87bd10e8445e35c54249
           ports:
             - containerPort: 5000
-
           env:
             - name: SECRET_KEY
               valueFrom:
                 secretKeyRef:
                   name: smartgridops-secrets
                   key: SECRET_KEY
-
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: smartgridops-secrets
                   key: DATABASE_URL
-
           readinessProbe:
             httpGet:
               path: /health
@@ -42,7 +37,6 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
-
           livenessProbe:
             httpGet:
               path: /health
@@ -51,7 +45,6 @@ spec:
             periodSeconds: 15
             timeoutSeconds: 5
             failureThreshold: 3
-
   strategy:
     canary:
       maxSurge: 1
@@ -60,6 +53,9 @@ spec:
         - setWeight: 20
         - pause:
             duration: 30s
+        - analysis:
+            templates:
+              - templateName: smartgridops-error-check
         - setWeight: 50
         - pause:
             duration: 30s
