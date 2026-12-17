@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: smartgridops-app
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: smartgridops-app
+  template:
+    metadata:
+      labels:
+        app: smartgridops-app
+    spec:
+      containers:
+        - name: smartgridops
+          image: kmspoorthi19042006/smartgridops:c1ba250b1a20d5246e7b87bd10e8445e35c54249
+          ports:
+            - containerPort: 5000
+          env:
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: smartgridops-secrets
+                  key: SECRET_KEY
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: smartgridops-secrets
+                  key: DATABASE_URL
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 10
