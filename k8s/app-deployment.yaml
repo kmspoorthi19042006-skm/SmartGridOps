@@ -1,12 +1,15 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
 metadata:
   name: smartgridops-app
 spec:
-  replicas: 2
+  replicas: 5
+  revisionHistoryLimit: 3
+
   selector:
     matchLabels:
       app: smartgridops-app
+
   template:
     metadata:
       labels:
@@ -40,3 +43,16 @@ spec:
               port: 5000
             initialDelaySeconds: 20
             periodSeconds: 10
+
+  strategy:
+    canary:
+      maxSurge: 1
+      maxUnavailable: 0
+      steps:
+        - setWeight: 20
+        - pause:
+            duration: 30s
+        - setWeight: 50
+        - pause:
+            duration: 30s
+        - setWeight: 100
