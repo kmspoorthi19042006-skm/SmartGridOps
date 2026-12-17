@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: smartgridops
-          image: kmspoorthi19042006/smartgridops:c1ba250b1a20d5246e7b87bd10e8445e35c54249
+          image: kmspoorthi19042006/smartgridops:39e9d4a9c0df97987ab0efc45aca1ce41c48a92b
           ports:
             - containerPort: 5000
           env:
