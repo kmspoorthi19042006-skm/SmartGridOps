@@ -12,6 +12,8 @@ spec:
     metadata:
       labels:
         app: smartgridops-app
+      annotations:
+        rollback-test: "true"
     spec:
       containers:
         - name: smartgridops
