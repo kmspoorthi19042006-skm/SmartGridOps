@@ -3,7 +3,7 @@ kind: Rollout
 metadata:
   name: smartgridops-app
 spec:
-  replicas: 5
+  replicas: 2
   revisionHistoryLimit: 3
 
   selector:
@@ -20,29 +20,37 @@ spec:
           image: kmspoorthi19042006/smartgridops:c1ba250b1a20d5246e7b87bd10e8445e35c54249
           ports:
             - containerPort: 5000
+
           env:
             - name: SECRET_KEY
               valueFrom:
                 secretKeyRef:
                   name: smartgridops-secrets
                   key: SECRET_KEY
+
             - name: DATABASE_URL
               valueFrom:
                 secretKeyRef:
                   name: smartgridops-secrets
                   key: DATABASE_URL
+
           readinessProbe:
             httpGet:
               path: /health
               port: 5000
-            initialDelaySeconds: 10
-            periodSeconds: 5
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+
           livenessProbe:
             httpGet:
               path: /health
               port: 5000
-            initialDelaySeconds: 20
-            periodSeconds: 10
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
 
   strategy:
     canary:
